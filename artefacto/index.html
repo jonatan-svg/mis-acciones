@@ -71,6 +71,8 @@ main{max-width:1400px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-ri
 .ok{color:var(--ok)}.mal{color:var(--mal)}.amb{color:var(--amb)}
 .cif{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;background:var(--soft);border-radius:12px;padding:8px 10px}
 .cif div{font-size:11px;color:var(--mut);line-height:1.25}
+.fl{font:700 12px/1 var(--f);margin-left:4px;white-space:nowrap}.fl.baja{color:var(--ok)}.fl.sube{color:var(--mal)}
+.kpi .fl{font-size:14px}
 .cif b{display:block;font:600 14px/1.25 var(--f);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tags{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:9px;background:var(--soft);color:var(--mut);line-height:1.35}
@@ -281,6 +283,8 @@ const edad=s=>{const d=new Date(s.publicado_en);if(!s.publicado_en||isNaN(d))ret
   const t=dias<1?"Publicado hoy":dias<31&&m<1?"Hace "+dias+(dias===1?" día":" días"):m<24?"Hace "+Math.max(1,m)+(m<=1?" mes":" meses"):"Hace "+Math.floor(m/12)+" años"+(m%12?" y "+(m%12)+(m%12===1?" mes":" meses"):"");
   return{t,c:m<6?"ok":m<12?"amb":"mal",dias}};
 const cambio=s=>{const c=s.ultimo_cambio;if(!c||!c.de||!c.a)return null;const p=(c.a-c.de)/c.de;return{p,t:(p<0?"Baja ":"Sube ")+pc(Math.abs(p),0)+" el "+fecha(c.en),c:p<0?"ok":"mal"}};
+const flecha=s=>{const x=cambio(s);if(!x||!Number.isFinite(x.p)||x.p===0)return null;const b=x.p<0;const e=el("span","fl "+(b?"baja":"sube"),(b?"↓ ":"↑ ")+pc(Math.abs(x.p),0));e.title=(b?"Ha bajado":"Ha subido")+" de "+eur(s.ultimo_cambio.de)+" a "+eur(s.ultimo_cambio.a)+" el "+fecha(s.ultimo_cambio.en);e.setAttribute("aria-label",e.title);return e};
+const conFlecha=(b,s)=>{const f=flecha(s);if(f)b.appendChild(f);return b};
 const colM=s=>Number.isFinite(s.margen)?(s.margen>=((cfg&&cfg.margen_min)||0.14)?"ok":s.margen>=0.1?"amb":"mal"):"";
 
 const etiquetas=(s,todas)=>{
@@ -314,7 +318,7 @@ const tarjeta=s=>{
   iz.appendChild(lg);c.appendChild(iz);
   const m=el("div","mg "+colM(s),Number.isFinite(s.margen)?pc(s.margen):"—");m.appendChild(el("small",null,"margen"));c.appendChild(m);
   const d=el("div","cif");
-  [["Precio",meur(s.precio)],["Edificable",Number.isFinite(s.edificable_m2)?fm(s.edificable_m2)+" m²":"—"],["Repercusión",Number.isFinite(s.repercusion)?fm(s.repercusion)+" €":"—"],["Venta",Number.isFinite(s.venta_m2)?fm(s.venta_m2)+" €":"—"]].forEach(([l,v])=>{const x=el("div",null,l);x.prepend(el("b",null,v));d.appendChild(x)});
+  [["Precio",meur(s.precio)],["Edificable",Number.isFinite(s.edificable_m2)?fm(s.edificable_m2)+" m²":"—"],["Repercusión",Number.isFinite(s.repercusion)?fm(s.repercusion)+" €":"—"],["Venta",Number.isFinite(s.venta_m2)?fm(s.venta_m2)+" €":"—"]].forEach(([l,v],i)=>{const x=el("div",null,l);const b=el("b",null,v);if(i===0)conFlecha(b,s);x.prepend(b);d.appendChild(x)});
   c.appendChild(d);
   const tg=el("div","tags");etiquetas(s,false).forEach(x=>tg.appendChild(x));if(tg.children.length)c.appendChild(tg);
   c.addEventListener("click",()=>abreHoja(s.id,c));
@@ -328,7 +332,7 @@ const bloque=(tit)=>{const b=el("section","bloque");if(tit)b.appendChild(el("h3"
 const detalle=s=>{
   const f=document.createDocumentFragment();
   const k=bloque();const kp=el("div","kpi");
-  [["Margen s/ventas",Number.isFinite(s.margen)?pc(s.margen):"—","big "+colM(s)],["BAI",meur(s.calculo&&s.calculo.bai)],["Precio",meur(s.precio)],["Edificable",Number.isFinite(s.edificable_m2)?fm(s.edificable_m2)+" m²":"—"],["Repercusión",Number.isFinite(s.repercusion)?fm(s.repercusion)+" €/m²":"—"],["Venta zona",Number.isFinite(s.venta_m2)?fm(s.venta_m2)+" €/m²":"—"]].forEach(([l,v,c])=>{const x=el("div",c||null,l);const b=el("b",c&&c.includes(" ")?c.split(" ")[1]:null,v);x.prepend(b);kp.appendChild(x)});
+  [["Margen s/ventas",Number.isFinite(s.margen)?pc(s.margen):"—","big "+colM(s)],["BAI",meur(s.calculo&&s.calculo.bai)],["Precio",meur(s.precio)],["Edificable",Number.isFinite(s.edificable_m2)?fm(s.edificable_m2)+" m²":"—"],["Repercusión",Number.isFinite(s.repercusion)?fm(s.repercusion)+" €/m²":"—"],["Venta zona",Number.isFinite(s.venta_m2)?fm(s.venta_m2)+" €/m²":"—"]].forEach(([l,v,c])=>{const x=el("div",c||null,l);const b=el("b",c&&c.includes(" ")?c.split(" ")[1]:null,v);if(l==="Precio")conFlecha(b,s);x.prepend(b);kp.appendChild(x)});
   k.appendChild(kp);
   const tg=el("div","tags");tg.style.marginTop="12px";etiquetas(s,true).forEach(x=>tg.appendChild(x));k.appendChild(tg);
   f.appendChild(k);
@@ -500,7 +504,7 @@ const popup=s=>{
   const d=el("div");d.appendChild(el("h4",null,T(s.titulo)||"Solar"));
   d.appendChild(el("p",null,[s.direccion||s.zona,s.municipio].filter(Boolean).map(T).join(" · ")));
   const ed=edad(s);
-  d.appendChild(el("p",null,meur(s.precio)+" · "+(Number.isFinite(s.edificable_m2)?fm(s.edificable_m2)+" m²":"sin m²")+" · margen "+pc(s.margen)+(ed?" · "+ed.t.toLowerCase():"")));
+  const pr=el("p");pr.appendChild(conFlecha(el("b",null,meur(s.precio)),s));pr.appendChild(document.createTextNode(" · "+(Number.isFinite(s.edificable_m2)?fm(s.edificable_m2)+" m²":"sin m²")+" · margen "+pc(s.margen)+(ed?" · "+ed.t.toLowerCase():"")));d.appendChild(pr);
   if(s.ubicacion_precision&&s.ubicacion_precision!=="exacta")d.appendChild(el("p",null,"Ubicación "+T(s.ubicacion_precision)+": el punto puede no ser exacto."));
   const a=el("div","pp"),q=encodeURIComponent(s.lat+","+s.lon);
   const b=el("button",null,"Ver ficha");b.type="button";b.addEventListener("click",()=>{mapa.closePopup();abreHoja(s.id)});a.appendChild(b);
