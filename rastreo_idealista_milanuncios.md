@@ -7,7 +7,7 @@ MUNICIPIOS (en este orden; empieza por las capitales):
 4. Santa Cruz de Tenerife capital
 5. Alfoz de Salamanca: Santa Marta de Tormes, Doñinos de Salamanca, Carbajosa de la Sagrada, Cabrerizos, Villamayor, Villares de la Reina, Aldeatejada, Carrascal de Barregas, Miranda de Azán, Arapiles, Monterrubio de Armuña, Moriscos, Pelabravo, San Cristóbal de la Cuesta, Castellanos de Moriscos
 6. Alfoz de Valladolid: Santovenia de Pisuerga, La Cistérniga, Arroyo de la Encomienda, Viana de Cega, Laguna de Duero, Zaratán, Fuensaldaña, Renedo de Esgueva, Geria, Villanubla, Simancas, Villanueva de Duero, Castronuevo de Esgueva, Cabezón de Pisuerga, Cigales
-7. Sur de Tenerife: Adeje, Arona, El Médano (Granadilla de Abona) y Playa de San Juan (Guía de Isora)
+7. Tenerife: Adeje, Arona, El Médano (Granadilla de Abona), Playa de San Juan (Guía de Isora), Arico, San Cristóbal de La Laguna y Puerto de la Cruz
 8. Madrid capital
 9. Municipios colindantes con Madrid: Alcobendas, San Sebastián de los Reyes, Colmenar Viejo, Tres Cantos, Hoyo de Manzanares, Torrelodones, Las Rozas de Madrid, Majadahonda, Pozuelo de Alarcón, Alcorcón, Leganés, Getafe, Rivas-Vaciamadrid, Coslada, San Fernando de Henares, Paracuellos de Jarama
 
@@ -19,7 +19,7 @@ CÓMO LEER
 CRITERIOS (los mismos que ya tiene el artefacto)
 - Solo interesan los que dejen un beneficio sobre ventas ≥ 14 % y tengan más de 1.500 m² de construcción (edificable). Los que dan margen con 1.500 m² o menos se guardan como «no_cumple» con el motivo «menos de 1.500 m² construidos».
 - Testigos de venta en un radio de 500 m, valores altos de la zona (percentil 75 si hay ≥3, si no el más alto avisándolo). Obra nueva primero, quitando el IVA (÷1,10; en Canarias IGIC ÷1,07). Si no hay obra nueva a 500 m, usar segunda mano y avisarlo.
-- En Tenerife (Santa Cruz y sur: Adeje, Arona, El Médano, Playa de San Juan): si no hay obra nueva a 500 m, la obra nueva se valora como segunda mano +10 % (venta_base «segunda_mano_+10»).
+- En toda la isla de Tenerife: si no hay obra nueva a 500 m, la obra nueva se valora como segunda mano +10 % (venta_base «segunda_mano_+10»).
 - Pisos de 35–250 m² para suelo plurifamiliar; casas de 90–350 m² para suelo de unifamiliares. Descartar €/m² fuera de 600–7.000 (en Madrid capital y colindantes, 600–12.000).
 - Suelo para unifamiliares: descartar si da menos de 10 viviendas. El mínimo no se aplica a suelo de pisos.
 - Descartar toda la VPO / vivienda protegida. En suelo mixto, calcular solo la parte libre.
@@ -27,7 +27,7 @@ CRITERIOS (los mismos que ya tiene el artefacto)
 - Parámetros del cálculo: los de `config/parametros` del artefacto (obra 1.200 €/m², útil/construida 0,73, 75 m² útiles por vivienda, 1 plaza de 28 m² por vivienda incluida en el precio).
 - En Madrid capital y sus municipios colindantes: construcción a 1.300 €/m² sobre rasante y sótanos a 550 €/m²; impuestos de la Comunidad de Madrid (ITP 6 %, AJD 0,75 %). Añade el aviso «Madrid: construcción a 1.300 €/m² sobre rasante y sótano a 550 €/m².»
 - Si el anuncio no da la edificabilidad y la estimas, márcalo como «revisar» con el supuesto en avisos. Si ni con el máximo estimado llega al 5 % con ≥3 testigos, «no_cumple».
-- Suelo urbanizable o no consolidado: «revisar» aunque dé margen.
+- Suelo urbanizable, urbano no consolidado o que necesite planeamiento o gestión (unidad de actuación, plan parcial, plan especial): no lo guardes. Si dudas, guárdalo con `clasificacion` tal como la dé el anuncio («urbanizable», «urbano no consolidado»…) y la página lo mandará sola a «Descartados».
 
 AL GUARDAR
 - Id del documento: `idealista-<código del anuncio>` o `milanuncios-<código>`.
