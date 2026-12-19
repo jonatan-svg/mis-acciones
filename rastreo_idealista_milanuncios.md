@@ -19,7 +19,7 @@ CÓMO LEER
 CRITERIOS (los mismos que ya tiene el artefacto)
 - Solo interesan los que dejen un beneficio sobre ventas ≥ 14 %.
 - Testigos de venta en un radio de 500 m, valores altos de la zona (percentil 75 si hay ≥3, si no el más alto avisándolo). Obra nueva primero, quitando el IVA (÷1,10; en Canarias IGIC ÷1,07). Si no hay obra nueva a 500 m, usar segunda mano y avisarlo.
-- En Tenerife (Santa Cruz y sur: Adeje, Arona, El Médano, Playa de San Juan): si no hay obra nueva a 500 m, la obra nueva se valora como segunda mano +20 % (venta_base «segunda_mano_+20»).
+- En Tenerife (Santa Cruz y sur: Adeje, Arona, El Médano, Playa de San Juan): si no hay obra nueva a 500 m, la obra nueva se valora como segunda mano +10 % (venta_base «segunda_mano_+10»).
 - Pisos de 35–250 m² para suelo plurifamiliar; casas de 90–350 m² para suelo de unifamiliares. Descartar €/m² fuera de 600–7.000 (en Madrid capital y colindantes, 600–12.000).
 - Suelo para unifamiliares: descartar si da menos de 10 viviendas. El mínimo no se aplica a suelo de pisos.
 - Descartar toda la VPO / vivienda protegida. En suelo mixto, calcular solo la parte libre.
