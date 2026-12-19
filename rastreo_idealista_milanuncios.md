@@ -36,4 +36,5 @@ AL GUARDAR
 - No cambies mis decisiones ni mis notas en los documentos que ya existen.
 - En los que queden en «cumple», rellena también el campo `normativa` (acceso si/parcial/no, instrumento, url, url_txt, ordenanza, nota, revisado_en) como en los que ya lo tienen.
 - Rellena `publicado_en` (AAAA-MM-DD) con la fecha de primera publicación del anuncio: la tarjeta muestra «Hace N días / meses». En Fotocasa es el primer `"creationDate"` del JSON de la ficha; en pisos.com, `fechaPrimeraPublicacion`; en Idealista y Milanuncios, la fecha que dé la ficha («Anuncio actualizado…» no vale si no hay otra).
+- Si un solar en «revisar» no tiene testigos a 500 m, calcula también el margen con testigos a 1.500 m y guárdalo en `margen_1500`: si sale por debajo del 10 %, la página lo descarta sola.
 - Al terminar cada municipio, dime cuántos anuncios has leído y cuántos cumplen, no cumplen o hay que revisar.
