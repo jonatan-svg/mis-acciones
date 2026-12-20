@@ -120,7 +120,20 @@ main{max-width:1400px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-ri
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .btn.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
-.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dec{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.op{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:54px;padding:9px 14px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.op:first-child{border-top:0}
+.op .pt{flex:none;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.op .pt::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink));transform:scale(0);transition:transform .12s ease-out}
+.op .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.op b{font-weight:600;font-size:15px;line-height:1.25}
+.op small{font-size:13px;line-height:1.3;color:var(--mut)}
+.op.on{background:var(--soft)}
+.op.on .pt{border-color:var(--c,var(--ink))}.op.on .pt::after{transform:scale(1)}
+.op-interesa{--c:var(--ok)}.op-ofertar{--c:var(--acc)}.op-descartado{--c:var(--mal)}
+.op:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.op .pt::after{transition:none}}
 .seg .btn{padding:0 6px;font-size:14px}
 textarea,input[type=number],input[type=text],input:not([type]),.inp{width:100%;font-size:16px;line-height:1.35;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
 textarea{min-height:90px;resize:vertical}
@@ -160,8 +173,15 @@ td a{color:var(--ink);text-decoration-color:var(--acc)}
  .hoja-cab{border-radius:0;padding-top:max(14px,env(safe-area-inset-top))}
  .asa{display:none}
 }
-@media(max-width:420px){.cif{grid-template-columns:repeat(2,minmax(0,1fr))}.mg{font-size:24px}.seg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.cif{grid-template-columns:repeat(2,minmax(0,1fr))}.mg{font-size:24px}.seg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.visor{position:fixed;inset:0;z-index:700;background:var(--bg);display:flex;flex-direction:column}
+.visor [hidden]{display:none!important}
+.visor-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.visor-bar strong{font-size:16px}.visor-msg{flex-basis:100%;margin:0}
+.visor-sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:light-dark(#b9c4c9,#02090d)}
+.visor-hj{max-width:900px;margin:0 auto}.visor-hj.zoom{width:230%;max-width:none}
+.visor-hj img{display:block;width:100%;height:auto;margin:0 0 12px;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.28)}
 </style>
 </head>
 <body>
@@ -292,7 +312,7 @@ const colM=s=>Number.isFinite(s.margen)?(s.margen>=((cfg&&cfg.margen_min)||0.14)
 const etiquetas=(s,todas)=>{
   const t=[],add=(txt,c)=>t.push(el("span","tag"+(c?" "+c:""),txt));
   if(s.vigente===false)add("Baja "+fecha(s.baja_en),"mal");
-  if(s.decision&&s.decision!=="pendiente")add({interesa:"Interesa",ofertar:"Para ofertar",descartado:"Descartado",al_panel:"Pasado al panel"}[s.decision]||T(s.decision),s.decision==="descartado"?"mal":"ok");
+  if(s.decision&&s.decision!=="pendiente")add({interesa:"Pasado a Cumplen",ofertar:"Para ofertar",descartado:"Descartado",al_panel:"Pasado al panel"}[s.decision]||T(s.decision),s.decision==="descartado"?"mal":"ok");
   if(aCumple(s)&&estadoDe(s)==="cumple")add("Venía de «"+(s.estado==="no_cumple"?"No cumplen":"Revisar")+"»","amb");
   if(descPlan(s))add("Descartado solo: "+(T(s.clasificacion)&&T(s.clasificacion)!=="urbano"?"suelo "+T(s.clasificacion):"necesita planeamiento"),"mal");
   else if(noUrb(s)&&marcado(s))add("Suelo "+T(s.clasificacion)+", pero lo marcaste tú","amb");
@@ -332,6 +352,30 @@ const tabla=(cab,filas)=>{const w=el("div","scroll"),t=el("table"),h=t.createTHe
 const enlace=(u,t,cls)=>{const h=url(u);if(!h)return document.createTextNode(T(t)||"—");const a=el("a",cls||null,T(t)||"Ver anuncio");a.href=h;a.target="_blank";a.rel="noopener";return a};
 const bloque=(tit)=>{const b=el("section","bloque");if(tit)b.appendChild(el("h3",null,tit));return b};
 
+const IDA=/^[a-f0-9]{16,64}$/;
+const verDoc=(d,tit)=>{
+  const ov=el("div","visor");ov.setAttribute("role","dialog");ov.setAttribute("aria-label",tit);
+  const bar=el("div","visor-bar");bar.appendChild(el("strong",null,tit));
+  const acc=el("div","botones");const dl=el("button","btn pri","Descargar PDF");dl.type="button";dl.hidden=true;
+  const zb=el("button","btn","Ampliar");zb.type="button";const cb=el("button","btn","Cerrar");cb.type="button";
+  acc.appendChild(dl);acc.appendChild(zb);acc.appendChild(cb);bar.appendChild(acc);
+  const msg=el("p","nota visor-msg","");msg.hidden=true;bar.appendChild(msg);ov.appendChild(bar);
+  const sc=el("div","visor-sc");const hj=el("div","visor-hj");
+  (Array.isArray(d.paginas)?d.paginas:[]).forEach((id,i)=>{if(!IDA.test(String(id)))return;const im=document.createElement("img");im.src="/_blob/"+id;im.alt=tit+", página "+(i+1);hj.appendChild(im)});
+  if(!hj.firstChild)hj.appendChild(el("p","nota","Este documento no tiene vista previa. Usa «Descargar PDF»."));
+  sc.appendChild(hj);ov.appendChild(sc);
+  const aviso=t=>{msg.textContent=t;msg.hidden=!t};
+  zb.onclick=()=>{const z=hj.classList.toggle("zoom");zb.textContent=z?"Reducir":"Ampliar"};
+  cb.onclick=()=>ov.remove();
+  let pdf=null;fetch("/_blob/"+d.id).then(r=>r.ok?r.blob():null).then(b=>{pdf=b}).catch(()=>{});
+  (window.claude&&window.claude.use?window.claude.use("downloads"):Promise.resolve(null)).then(dw=>{if(!dw)return;dl.hidden=false;
+    dl.onclick=async()=>{dl.disabled=true;aviso("");
+      try{if(!pdf){const r=await fetch("/_blob/"+d.id);if(!r.ok)throw new Error("sin archivo");pdf=await r.blob()}
+        await dw.save({filename:(T(d.archivo)||tit+".pdf").replace(/[^\p{L}\p{N} ._-]/gu,""),data:pdf})}
+      catch(e){if(!e||e.code!=="declined")aviso(e&&e.code==="host_unavailable"?"Esta app no puede guardar archivos: abre la página en un navegador o en el ordenador.":"No se ha podido descargar el PDF aquí.")}
+      dl.disabled=false}}).catch(()=>{});
+  document.body.appendChild(ov);cb.focus();
+};
 const contacto=s=>{
   const c=s.contacto||{},b=bloque("Contacto con el anunciante"),st=CONT[c.estado||"pendiente"]||CONT.pendiente;
   const tg=el("div","tags");tg.appendChild(el("span","tag"+(st[1]?" "+st[1]:""),st[0]));if(c.ficha_recibida)tg.appendChild(el("span","tag ok","Ficha urbanística recibida"));b.appendChild(tg);
@@ -358,8 +402,8 @@ const detalle=s=>{
   const tg=el("div","tags");tg.style.marginTop="12px";etiquetas(s,true).forEach(x=>tg.appendChild(x));k.appendChild(tg);
   f.appendChild(k);
 
-  const dc=bloque("Tu decisión");const sg=el("div","seg");
-  [["pendiente","Pendiente"],["interesa","Interesa"],["ofertar","Ofertar"],["al_panel","Al panel"],["descartado","Descartar"]].forEach(([v,l])=>{const b=el("button","btn"+((s.decision||"pendiente")===v?" on":""),l);b.type="button";b.setAttribute("aria-pressed",(s.decision||"pendiente")===v);b.addEventListener("click",()=>escribe(s,{decision:v,decision_en:new Date().toISOString()}));sg.appendChild(b)});
+  const dc=bloque("Tu decisión");const aC=(s.estado||"revisar")!=="cumple"||s.decision==="interesa";const sg=el("div","dec");sg.setAttribute("role","radiogroup");sg.setAttribute("aria-label","Tu decisión");
+  [["pendiente","Pendiente","Sin decidir todavía"]].concat(aC?[["interesa","Cumple","Pasa a la pestaña «Cumplen»"]]:[],[["ofertar","Ofertar","A la pestaña «Ofertar», para contactar"],["al_panel","Al panel","Para estudiarlo a fondo"],["descartado","Descartar","Lo quita de las listas"]]).forEach(([v,l,d])=>{const on=(s.decision||"pendiente")===v;const b=el("button","op op-"+v+(on?" on":""));b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on);b.appendChild(el("span","pt"));const t=el("span","tx");t.appendChild(el("b",null,l));t.appendChild(el("small",null,d));b.appendChild(t);b.addEventListener("click",()=>escribe(s,{decision:v,decision_en:new Date().toISOString()}));sg.appendChild(b)});
   dc.appendChild(sg);
   const ta=el("textarea");ta.id="notas-"+s.id;ta.value=s.id in borr?borr[s.id]:T(s.notas);ta.placeholder="Notas sobre este solar";ta.setAttribute("aria-label","Notas");ta.style.marginTop="10px";
   ta.addEventListener("input",()=>{borr[s.id]=ta.value});
@@ -368,6 +412,9 @@ const detalle=s=>{
   if(s.decision==="al_panel")dc.appendChild(el("p","nota","Para estudiarlo, dile a Claude: «analiza el solar "+s.id+"»."));
   f.appendChild(dc);
   if(s.decision==="ofertar"||s.contacto)f.appendChild(contacto(s));
+  if(s.docs&&(s.docs.informe||s.docs.teaser)){const dd=bloque("Documentos");const dbt=el("div","botones");
+    [["informe","Informe"],["teaser","Teaser para inversores"]].forEach(([k,t])=>{const d=s.docs[k];if(!d||!IDA.test(String(d.id||"")))return;const b=el("button","btn",t);b.type="button";b.onclick=()=>verDoc(d,t);dbt.appendChild(b)});
+    dd.appendChild(dbt);if(s.docs.fecha)dd.appendChild(el("p","nota","Generados el "+fecha(s.docs.fecha)+"."));f.appendChild(dd)}
 
   const ac=bloque();const bt=el("div","botones");
   bt.appendChild(enlace(s.url,"Abrir el anuncio ("+T(s.portal)+")","btn pri"));
@@ -468,7 +515,7 @@ const pinta=()=>{
   $("rTit").textContent=v.length+(v.length===1?" solar":" solares")+" · "+ESTADOS[filtro.estado]+(lugar?" en "+lugar:"");
   const baj=v.filter(s=>{const x=cambio(s);return x&&x.p<0&&s.vigente!==false}).length;
   const bai=v.reduce((a,s)=>a+(Number.isFinite(s.calculo&&s.calculo.bai)?s.calculo.bai:0),0);
-  $("rSub").textContent=[bai>0&&filtro.estado==="cumple"?"BAI conjunto "+meur(bai):"",baj?baj+(baj===1?" con bajada de precio":" con bajada de precio"):""].filter(Boolean).join(" · ");
+  $("rSub").textContent=[bai>0&&(filtro.estado==="cumple"||filtro.estado==="ofertar")?"BAI conjunto "+meur(bai):"",baj?baj+(baj===1?" con bajada de precio":" con bajada de precio"):""].filter(Boolean).join(" · ");
   if(!sol.length){const e=el("div","vacio");e.appendChild(el("h3",null,"Todavía no hay solares"));e.appendChild(el("p","nota","Añade municipios en Ajustes y dile a Claude «rastrea solares». Cada pasada guarda aquí lo que encuentra."));l.appendChild(e)}
   else if(!v.length){const e=el("div","vacio");e.appendChild(el("h3",null,"Nada en este filtro"));e.appendChild(el("p","nota","Prueba con otra provincia u otro estado."));l.appendChild(e)}
   $("estado").textContent="";
@@ -560,7 +607,7 @@ const pintaCfg=()=>{
   if(!(c.municipios||[]).length)m.appendChild(el("span","nota","Sin municipios todavía."));
   const p=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v==null?"":v};
   p("pMargen",c.margen_min!=null?+(c.margen_min*100).toFixed(2):"");p("pRadio",c.radio_m);p("pPct",c.percentil);p("pObra",c.obra_m2);p("pRuc",c.util_construida);p("pUtil",c.util_media);p("pPpv",c.plazas_por_vivienda);
-  const r=[];if(minObra())r.push("«Cumplen» solo con más de "+fm(minObra())+" m² edificables");if(c.margen_min_revisar)r.push("en «Revisar» se descarta solo lo que no llega al "+pc(c.margen_min_revisar,0));r.push("se descarta solo el suelo que no es urbano consolidado; tu marca «Interesa» siempre manda");r.push("lo que marcas «Ofertar» se guarda en su pestaña para contactar, venga de donde venga");
+  const r=[];if(minObra())r.push("«Cumplen» solo con más de "+fm(minObra())+" m² edificables");if(c.margen_min_revisar)r.push("en «Revisar» se descarta solo lo que no llega al "+pc(c.margen_min_revisar,0));r.push("se descarta solo el suelo que no es urbano consolidado; tu marca «Cumple», «Ofertar» o «Al panel» siempre manda");r.push("lo que marcas «Ofertar» se guarda en su pestaña para contactar, venga de donde venga");
   $("reglas").textContent="Reglas: "+r.join("; ")+".";
 };
 const guardaCfg=async(cambios)=>{
