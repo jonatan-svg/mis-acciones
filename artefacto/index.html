@@ -258,6 +258,7 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const fecha=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?T(s):d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"2-digit"})};
 const url=u=>typeof u==="string"&&/^https?:\/\//.test(u)?u:null;
 const FUENTE={anuncio:["Edificable del anuncio","ok"],normativa:["Edificable de normativa","amb"],estimado:["Edificable estimado","mal"]};
+const CONT={pendiente:["Por contactar",""],borrador:["Correo en borrador","amb"],formulario:["Contactar por el portal","amb"],enviado:["Correo enviado","amb"],respondido:["Ha respondido","ok"],sin_respuesta:["Sin respuesta","mal"],no_vende:["Ya no lo vende","mal"]};
 const NORM={si:["Normativa accesible","ok"],parcial:["Normativa: acceso parcial","amb"],no:["Normativa no accesible","mal"]};
 const ESTADOS={cumple:"Cumplen",ofertar:"Ofertar",revisar:"Revisar",no_cumple:"No cumplen",descartado:"Descartados",baja:"Bajas"};
 let db=null,sol=[],cfg=null,filtro={estado:"cumple",mun:"",orden:"margen",desc:false,mapa:true},vista="lista",hojaId=null,borr={},foco=null;
@@ -299,6 +300,7 @@ const etiquetas=(s,todas)=>{
   if(!Number.isFinite(s.margen)&&Number.isFinite(s.margen_1500))add("A 1.500 m: "+pc(s.margen_1500),"amb");
   if(estadoBase(s)==="cumple"&&pocaObra(s))marcado(s)?add("Menos de "+fm(minObra())+" m², pero lo marcaste tú","amb"):add("Da margen, pero no pasa de "+fm(minObra())+" m²","mal");
   const cb=cambio(s);if(cb)add(cb.t,cb.c);
+  if(s.contacto&&CONT[s.contacto.estado])add(CONT[s.contacto.estado][0],CONT[s.contacto.estado][1]);
   if(estadoDe(s)==="cumple"){const n=s.normativa&&NORM[s.normativa.acceso];n?add(n[0],n[1]):add("Normativa sin revisar")}
   if(s.venta_base==="segunda_mano")add("Comparado con segunda mano","mal");
   else if(String(s.venta_base||"").startsWith("segunda_mano_+"))add("Segunda mano "+String(s.venta_base).slice(13)+" %","amb");
@@ -330,6 +332,24 @@ const tabla=(cab,filas)=>{const w=el("div","scroll"),t=el("table"),h=t.createTHe
 const enlace=(u,t,cls)=>{const h=url(u);if(!h)return document.createTextNode(T(t)||"—");const a=el("a",cls||null,T(t)||"Ver anuncio");a.href=h;a.target="_blank";a.rel="noopener";return a};
 const bloque=(tit)=>{const b=el("section","bloque");if(tit)b.appendChild(el("h3",null,tit));return b};
 
+const contacto=s=>{
+  const c=s.contacto||{},b=bloque("Contacto con el anunciante"),st=CONT[c.estado||"pendiente"]||CONT.pendiente;
+  const tg=el("div","tags");tg.appendChild(el("span","tag"+(st[1]?" "+st[1]:""),st[0]));if(c.ficha_recibida)tg.appendChild(el("span","tag ok","Ficha urbanística recibida"));b.appendChild(tg);
+  const filas=[["Anunciante",T(c.anunciante)||T(s.anunciante_tipo)||"—"],["Email",T(c.email)||"—"],["Teléfono",T(c.telefono)||"—"],["Canal",{email:"Email",formulario:"Formulario del portal"}[c.canal]||"—"],
+    ["Borrador",fecha(c.borrador_en)],["Enviado",fecha(c.enviado_en)],["Respuesta",fecha(c.respondido_en)]];
+  if(Number.isFinite(c.precio_nuevo))filas.push(["Precio que dan",eur(c.precio_nuevo)]);
+  b.appendChild(tabla(["Dato",""],filas.filter(x=>x[1]&&x[1]!=="—"||["Anunciante","Canal"].includes(x[0]))));
+  if(T(c.resumen))b.appendChild(el("p","nota","💬 "+T(c.resumen)));
+  if(T(c.ficha_nota))b.appendChild(el("p","nota","📄 "+T(c.ficha_nota)));
+  const bt=el("div","botones");bt.style.marginTop="10px";
+  if(c.hilo_url)bt.appendChild(enlace(c.hilo_url,"Abrir en Gmail","btn pri"));
+  if(T(c.texto_formulario)){const cp=el("button","btn","Copiar texto para el portal");cp.type="button";cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(c.texto_formulario);cp.textContent="Copiado"}catch(e){cp.textContent="No se pudo copiar"}});bt.appendChild(cp)}
+  if(!c.enviado_en&&(c.estado==="borrador"||c.estado==="formulario")){const m=el("button","btn","Ya lo he enviado");m.type="button";m.addEventListener("click",()=>escribe(s,{contacto:Object.assign({},c,{estado:"enviado",enviado_en:new Date().toISOString()})}));bt.appendChild(m)}
+  if(bt.children.length)b.appendChild(bt);
+  if(T(c.texto_formulario)){const d=el("details");d.appendChild(el("summary",null,"Ver el texto"));d.appendChild(el("p","nota",T(c.texto_formulario)));b.appendChild(d)}
+  if(!s.contacto)b.appendChild(el("p","nota","Cada mañana Claude busca el contacto del anunciante y te deja el correo en borrador en Gmail. Tú lo revisas y lo envías."));
+  return b};
+
 const detalle=s=>{
   const f=document.createDocumentFragment();
   const k=bloque();const kp=el("div","kpi");
@@ -347,6 +367,7 @@ const detalle=s=>{
   dc.appendChild(ta);const a2=el("div","botones");a2.style.marginTop="8px";a2.appendChild(gb);dc.appendChild(a2);
   if(s.decision==="al_panel")dc.appendChild(el("p","nota","Para estudiarlo, dile a Claude: «analiza el solar "+s.id+"»."));
   f.appendChild(dc);
+  if(s.decision==="ofertar"||s.contacto)f.appendChild(contacto(s));
 
   const ac=bloque();const bt=el("div","botones");
   bt.appendChild(enlace(s.url,"Abrir el anuncio ("+T(s.portal)+")","btn pri"));
@@ -559,7 +580,7 @@ const pintaPets=()=>{const w=$("pets");w.textContent="";if(!pets.length){w.textC
 $("nMun").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("addMun").click()}});
 $("guardaCfg").addEventListener("click",()=>{const n=id=>{const v=parseFloat($(id).value.replace(",","."));return Number.isFinite(v)?v:null};guardaCfg({margen_min:n("pMargen")!=null?n("pMargen")/100:null,radio_m:n("pRadio"),percentil:n("pPct"),obra_m2:n("pObra"),util_construida:n("pRuc"),util_media:n("pUtil"),plazas_por_vivienda:n("pPpv")})});
 
-addEventListener("claude:export",e=>e.detail.setRows("#lista",sol.map(s=>({Solar:T(s.titulo),Municipio:T(s.municipio),Estado:catDe(s),Precio:eur(s.precio),Edificable:fm(s.edificable_m2),"Fuente edificable":T(s.edificable_fuente),"Repercusión €/m²":fm(s.repercusion),"Venta €/m²":fm(s.venta_m2),"Base venta":T(s.venta_base),"Margen":pc(s.margen),"Publicado":T(s.publicado_en),Decisión:T(s.decision),Notas:T(s.notas),Anuncio:T(s.url)}))));
+addEventListener("claude:export",e=>e.detail.setRows("#lista",sol.map(s=>({Solar:T(s.titulo),Municipio:T(s.municipio),Estado:catDe(s),Precio:eur(s.precio),Edificable:fm(s.edificable_m2),"Fuente edificable":T(s.edificable_fuente),"Repercusión €/m²":fm(s.repercusion),"Venta €/m²":fm(s.venta_m2),"Base venta":T(s.venta_base),"Margen":pc(s.margen),"Publicado":T(s.publicado_en),Decisión:T(s.decision),Contacto:s.contacto&&CONT[s.contacto.estado]?CONT[s.contacto.estado][0]:"",Notas:T(s.notas),Anuncio:T(s.url)}))));
 
 midoTop();
 ponVista(location.hash.slice(1)||"lista");
