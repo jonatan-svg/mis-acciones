@@ -38,3 +38,23 @@ Rescates (antes del 31-03-2027):
 - Boulevard Living y Reyes Magos: inicio de obra previsto antes de la licencia prevista.
 - Guridi: fin de obra dic 2024, anterior al inicio (may 2025).
 - Calle Toro 84 y Calzada de Martiánez 7: entrega prevista en nov 2026 y siguen en «desarrollo»; confirmar si están entregadas.
+
+## Reparto por roles (21-12-2026)
+
+Jonatan dirige y cobra como Proterra: no entra en la bolsa. Se da por hecho que Ana es una sola persona (asistencia a Jonatan + banco con Maite).
+
+| Hito | Reparto |
+|---|---|
+| Licencia (25 %) | Arquitecto del proyecto 50 % · Ana 50 % |
+| Inicio de obra (15 %) | Maite 40 % · Ana 40 % · Arquitecto 20 % |
+| Ventas (20 %) | José Mari 50 % · Borja 50 % (deciden si pasan parte al equipo de ventas) |
+| Entrega (25 %) | Maite 30 % · Ana 30 % · José Mari 10 % · Borja 10 % · Sandra 10 % · Marta 10 % |
+| Postventa (15 %) | Sandra 35 % · Marta 35 % · José Mari 15 % · Borja 15 % |
+
+Peso sobre una promoción completa: Ana 26 %, José Mari 14,75 %, Borja 14,75 %, Arquitecto 15,5 %, Maite 13,5 %, Sandra 7,75 %, Marta 7,75 %.
+
+El arquitecto es externo: su parte se pacta en su contrato como prima de éxito por licencia en plazo. Si no se pacta, pasa a Ana.
+
+En juego hoy, sin La Jaquita (≈ 207.000 €): Ana 39.487 · José Mari 38.798 · Borja 38.798 · Maite 27.240 · Sandra 23.973 · Marta 23.973 · Arquitectos 15.187.
+La Jaquita, potencial hasta tener licencia (≈ 334.700 €): Ana 87.034 · Arquitecto 51.886 · José Mari 49.375 · Borja 49.375 · Maite 45.191 · Sandra 25.943 · Marta 25.943.
+Rescates: Ana 1.175 · Arquitectos 1.175 · José Mari 1.118 · Borja 1.118.
