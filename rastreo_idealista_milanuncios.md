@@ -17,7 +17,7 @@ CÓMO LEER
 - Para los precios de venta (testigos), lee también pisos en venta de Idealista en la zona del solar (obra nueva primero).
 
 CRITERIOS (los mismos que ya tiene el artefacto)
-- Solo interesan los que dejen un beneficio sobre ventas ≥ 14 % y tengan más de 1.500 m² de construcción (edificable). Los que dan margen con 1.500 m² o menos se guardan como «no_cumple» con el motivo «menos de 1.500 m² construidos».
+- Solo interesan los que dejen un beneficio sobre ventas ≥ 18 % (desde el 21-12-2026; antes 14 %) y tengan más de 1.500 m² de construcción (edificable). Los que dan margen con 1.500 m² o menos se guardan como «no_cumple» con el motivo «menos de 1.500 m² construidos». Añade también el peso del suelo sobre ventas (precio / ventas estimadas): sano entre 15 y 20 %, más del 25 % es alto.
 - Testigos de venta en un radio de 500 m, valores altos de la zona (percentil 75 si hay ≥3, si no el más alto avisándolo). Obra nueva primero, quitando el IVA (÷1,10; en Canarias IGIC ÷1,07). Si no hay obra nueva a 500 m, usar segunda mano y avisarlo.
 - En toda la isla de Tenerife: si no hay obra nueva a 500 m, la obra nueva se valora como segunda mano +10 % (venta_base «segunda_mano_+10»).
 - Pisos de 35–250 m² para suelo plurifamiliar; casas de 90–350 m² para suelo de unifamiliares. Descartar €/m² fuera de 600–7.000 (en Madrid capital y colindantes, 600–12.000).

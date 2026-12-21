@@ -293,7 +293,11 @@ const provDe=s=>T(s.provincia)||"Sin provincia";
 const minObra=()=>Number(cfg&&cfg.min_construccion_m2)||0;
 const pocaObra=s=>minObra()>0&&!(Number(s.edificable_m2)>minObra());
 const estadoBase=s=>s.vigente===false?"baja":aCumple(s)?"cumple":(s.estado||"revisar");
-const estadoDe=s=>{const e=estadoBase(s);return e==="cumple"&&pocaObra(s)&&!marcado(s)?"no_cumple":e};
+const minMargen=()=>Number(cfg&&cfg.margen_min)||0.14;
+const pocoMargen=s=>Number.isFinite(s.margen)&&s.margen<minMargen();
+const estadoDe=s=>{const e=estadoBase(s);return e==="cumple"&&(pocaObra(s)||pocoMargen(s))&&!marcado(s)?"no_cumple":e};
+const pesoSuelo=s=>{const q=s.calculo;return q&&Number.isFinite(q.suelo_ventas)?q.suelo_ventas:(Number.isFinite(s.precio)&&q&&Number.isFinite(q.ventas)&&q.ventas>0?s.precio/q.ventas:NaN)};
+const colSuelo=v=>Number.isFinite(v)?(v<=0.20?"ok":v<=0.25?"amb":"mal"):"";
 const mRev=s=>Number.isFinite(s.margen)?s.margen:Number.isFinite(s.margen_1500)?s.margen_1500:NaN;
 const autoDesc=s=>{const t=Number(cfg&&cfg.margen_min_revisar)||0;const m=mRev(s);return t>0&&estadoDe(s)==="revisar"&&(s.decision||"pendiente")==="pendiente"&&Number.isFinite(m)&&m<t};
 const noUrb=s=>{const c=T(s.clasificacion).trim().toLowerCase();return s.requiere_planeamiento===true||(c!==""&&c!=="urbano"&&c!=="urbano consolidado")};
@@ -319,6 +323,8 @@ const etiquetas=(s,todas)=>{
   if(autoDesc(s)&&!descPlan(s))add("Descartado solo: menos del "+pc(Number(cfg.margen_min_revisar),0)+(Number.isFinite(s.margen)?"":" a 1.500 m"),"mal");
   if(!Number.isFinite(s.margen)&&Number.isFinite(s.margen_1500))add("A 1.500 m: "+pc(s.margen_1500),"amb");
   if(estadoBase(s)==="cumple"&&pocaObra(s))marcado(s)?add("Menos de "+fm(minObra())+" m², pero lo marcaste tú","amb"):add("Da margen, pero no pasa de "+fm(minObra())+" m²","mal");
+  if(estadoBase(s)==="cumple"&&pocoMargen(s))marcado(s)?add("Margen por debajo del "+pc(minMargen(),0)+", pero lo marcaste tú","amb"):add("Margen por debajo del "+pc(minMargen(),0),"mal");
+  {const ps=pesoSuelo(s);if(Number.isFinite(ps)&&(todas||ps>0.25))add("Suelo "+pc(ps,0)+" de las ventas",colSuelo(ps))}
   const cb=cambio(s);if(cb)add(cb.t,cb.c);
   if(s.contacto&&CONT[s.contacto.estado])add(CONT[s.contacto.estado][0],CONT[s.contacto.estado][1]);
   if(estadoDe(s)==="cumple"){const n=s.normativa&&NORM[s.normativa.acceso];n?add(n[0],n[1]):add("Normativa sin revisar")}
@@ -397,7 +403,7 @@ const contacto=s=>{
 const detalle=s=>{
   const f=document.createDocumentFragment();
   const k=bloque();const kp=el("div","kpi");
-  [["Margen s/ventas",Number.isFinite(s.margen)?pc(s.margen):"—","big "+colM(s)],["BAI",meur(s.calculo&&s.calculo.bai)],["Precio",meur(s.precio)],["Edificable",Number.isFinite(s.edificable_m2)?fm(s.edificable_m2)+" m²":"—"],["Repercusión",Number.isFinite(s.repercusion)?fm(s.repercusion)+" €/m²":"—"],["Venta zona",Number.isFinite(s.venta_m2)?fm(s.venta_m2)+" €/m²":"—"]].forEach(([l,v,c])=>{const x=el("div",c||null,l);const b=el("b",c&&c.includes(" ")?c.split(" ")[1]:null,v);if(l==="Precio")conFlecha(b,s);x.prepend(b);kp.appendChild(x)});
+  [["Margen s/ventas",Number.isFinite(s.margen)?pc(s.margen):"—","big "+colM(s)],["BAI",meur(s.calculo&&s.calculo.bai)],["Precio",meur(s.precio)],["Edificable",Number.isFinite(s.edificable_m2)?fm(s.edificable_m2)+" m²":"—"],["Suelo s/ventas",Number.isFinite(pesoSuelo(s))?pc(pesoSuelo(s)):"—","big "+colSuelo(pesoSuelo(s))],["Repercusión",Number.isFinite(s.repercusion)?fm(s.repercusion)+" €/m²":"—"],["Venta zona",Number.isFinite(s.venta_m2)?fm(s.venta_m2)+" €/m²":"—"]].forEach(([l,v,c])=>{const x=el("div",c||null,l);const b=el("b",c&&c.includes(" ")?c.split(" ")[1]:null,v);if(l==="Precio")conFlecha(b,s);x.prepend(b);kp.appendChild(x)});
   k.appendChild(kp);
   const tg=el("div","tags");tg.style.marginTop="12px";etiquetas(s,true).forEach(x=>tg.appendChild(x));k.appendChild(tg);
   f.appendChild(k);
@@ -607,7 +613,7 @@ const pintaCfg=()=>{
   if(!(c.municipios||[]).length)m.appendChild(el("span","nota","Sin municipios todavía."));
   const p=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v==null?"":v};
   p("pMargen",c.margen_min!=null?+(c.margen_min*100).toFixed(2):"");p("pRadio",c.radio_m);p("pPct",c.percentil);p("pObra",c.obra_m2);p("pRuc",c.util_construida);p("pUtil",c.util_media);p("pPpv",c.plazas_por_vivienda);
-  const r=[];if(minObra())r.push("«Cumplen» solo con más de "+fm(minObra())+" m² edificables");if(c.margen_min_revisar)r.push("en «Revisar» se descarta solo lo que no llega al "+pc(c.margen_min_revisar,0));r.push("se descarta solo el suelo que no es urbano consolidado; tu marca «Cumple», «Ofertar» o «Al panel» siempre manda");r.push("lo que marcas «Ofertar» se guarda en su pestaña para contactar, venga de donde venga");
+  const r=[];r.push("«Cumplen» solo con margen del "+pc(minMargen(),0)+" o más; el suelo sano pesa el 15-20 % de las ventas (más del 25 % sale en rojo)");if(minObra())r.push("«Cumplen» solo con más de "+fm(minObra())+" m² edificables");if(c.margen_min_revisar)r.push("en «Revisar» se descarta solo lo que no llega al "+pc(c.margen_min_revisar,0));r.push("se descarta solo el suelo que no es urbano consolidado; tu marca «Cumple», «Ofertar» o «Al panel» siempre manda");r.push("lo que marcas «Ofertar» se guarda en su pestaña para contactar, venga de donde venga");
   $("reglas").textContent="Reglas: "+r.join("; ")+".";
 };
 const guardaCfg=async(cambios)=>{
