@@ -59,3 +59,10 @@ El arquitecto es externo: su parte se pacta en su contrato como prima de éxito 
 En juego hoy, sin La Jaquita (≈ 207.000 €): Ana 39.487 · José Mari 38.798 · Borja 38.798 · Maite 27.240 · Sandra 23.973 · Marta 23.973 · Arquitectos 15.187.
 La Jaquita, potencial hasta tener licencia (≈ 334.700 €): Ana 87.034 · Arquitecto 51.886 · José Mari 49.375 · Borja 49.375 · Maite 45.191 · Sandra 25.943 · Marta 25.943.
 Rescates: Ana 1.175 · Arquitectos 1.175 · José Mari 1.118 · Borja 1.118.
+
+## Ajustes del 21-12-2026 (datos de Jonatan)
+- Arquitecto: en los proyectos de Salamanca (Bahía de Berenguela, Boulevard Living, Islas del Tormes, Calle Toro 84, y los estudios de Salamanca cuando pasen a desarrollo) y en Reyes Católicos, la parte del arquitecto es para Marina, arquitecta de la casa, sin necesidad de pacto. En el resto (Tenerife salvo Reyes Católicos, Valladolid, Madrid) es el arquitecto externo solo si se pacta; si no, pasa a Ana.
+  - Hoy a Marina le corresponde lo de Boulevard Living: licencia 8.547 € + inicio de obra 2.051 € = 10.598 €. En Reyes Católicos los hitos que le tocan (licencia e inicio) ya estaban cumplidos.
+- No entran en la bolsa: Diego (CEO de Oyrsa) y Paula (auxiliar administrativa de Oyrsa), porque Oyrsa no ejecuta las promociones de Proterra; Esther (asesora fiscal y contable externa).
+- Javier de Rojas ya no está: no entra y conviene quitarle el acceso de finanzas con descarga del panel.
+- Calle la Paz (Poris): pospuesta a marzo de 2027. El rescate de su licencia sigue con fecha límite 31-03-2027.
