@@ -34,8 +34,9 @@ Rescates (antes del 31-03-2027):
 - Calle Toro 84: stock vendido al 100 %.
 
 ## Incoherencias del panel a revisar
-- Calle la Paz (Poris) y Reyes Católicos: inicio de obra marcado antes de tener licencia.
-- Boulevard Living y Reyes Magos: inicio de obra previsto antes de la licencia prevista.
+- El campo «ini» de panel_resumen muestra el hito h40, no el inicio real de obra (Boulevard Living sale feb 2027 y el motor calcula jul 2027). El hito «inicio de obra» se mide con el inicio real del cronograma, no con ese campo. Por eso no son fiables los avisos de «inicio antes de licencia» de Poris, Reyes Católicos, Boulevard Living y Reyes Magos.
+- Arboleda Delicias: licencia con fecha de partida 20-12-2026 según el resumen del proyecto; si se ha concedido, el rescate de licencia está cumplido (hay que marcarlo en el panel).
+- Calle la Paz (Poris): la opción de compra del suelo vencía el 7-11-2026 y no consta si se ejercitó.
 - Guridi: fin de obra dic 2024, anterior al inicio (may 2025).
 - Calle Toro 84 y Calzada de Martiánez 7: entrega prevista en nov 2026 y siguen en «desarrollo»; confirmar si están entregadas.
 
