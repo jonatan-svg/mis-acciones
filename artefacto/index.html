@@ -64,6 +64,8 @@ main{max-width:1400px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-ri
 .sol:hover{box-shadow:0 6px 18px rgba(6,34,46,.12)}
 .sol:active{transform:scale(.99)}
 .sol.act{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.sol.resp{border-left:6px solid var(--ok)}
+.respondio{display:inline-flex;align-items:center;gap:5px;width:fit-content;margin:0 0 6px;padding:3px 10px;border-radius:9px;background:var(--ok);color:light-dark(#fff,#06221a);font:700 12px/1.35 var(--f)}
 .sol h3{font:700 17px/1.25 var(--f-t);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lug{color:var(--mut);font-size:13px;margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .mg{grid-row:span 2;text-align:right;font:700 28px/1 var(--f-t);font-variant-numeric:tabular-nums;align-self:start}
@@ -341,7 +343,9 @@ const etiquetas=(s,todas)=>{
 
 const tarjeta=s=>{
   const c=el("button","sol"+(s.id===hojaId?" act":""));c.type="button";c.id="sol-"+s.id;c.setAttribute("aria-haspopup","dialog");
-  const iz=el("div");iz.appendChild(el("h3",null,T(s.titulo)||"Solar"));
+  const iz=el("div");
+  if(s.decision==="ofertar"&&s.contacto&&s.contacto.estado==="respondido"){c.classList.add("resp");const r=el("span","respondio","\u2709 Ha contestado"+(s.contacto.respondido_en?" el "+fecha(s.contacto.respondido_en):""));r.title=T(s.contacto.respuesta)||"El anunciante ha contestado al correo";iz.appendChild(r)}
+  iz.appendChild(el("h3",null,T(s.titulo)||"Solar"));
   const lg=el("div","lug");lg.appendChild(el("span",null,[s.municipio,s.direccion||s.zona].filter(Boolean).map(T).join(" · ")));
   const ed=edad(s);if(ed){const b=el("span","edad "+ed.c,ed.t);b.title="Anuncio publicado el "+fecha(s.publicado_en);lg.appendChild(b)}
   iz.appendChild(lg);c.appendChild(iz);
